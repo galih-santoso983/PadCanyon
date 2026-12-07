@@ -1,5 +1,4 @@
 // PadCanyon - tiny text padding utilities
-// Works in both CommonJS and ESM by checking module context.
 
 'use strict';
 
@@ -11,7 +10,8 @@ function padRight(str, width, fill) {
   fill = fill || ' ';
   str = String(str);
   if (str.length >= width) return str.slice(0, width);
-  return str + fill.repeat(width - str.length);
+  var needed = width - str.length;
+  return str + fill.repeat(needed).slice(0, needed);
 }
 
 /**
@@ -21,7 +21,8 @@ function padLeft(str, width, fill) {
   fill = fill || ' ';
   str = String(str);
   if (str.length >= width) return str.slice(str.length - width);
-  return fill.repeat(width - str.length) + str;
+  var needed = width - str.length;
+  return fill.repeat(needed).slice(0, needed) + str;
 }
 
 /**
@@ -33,7 +34,8 @@ function padCenter(str, width, fill) {
   if (str.length >= width) return str.slice(0, width);
   var left = Math.floor((width - str.length) / 2);
   var right = width - str.length - left;
-  return fill.repeat(left) + str + fill.repeat(right);
+  return fill.repeat(left).slice(0, left) + str +
+    fill.repeat(right).slice(0, right);
 }
 
 /**
@@ -62,31 +64,21 @@ function canyonWrap(text, width) {
         current = '';
       }
       lines.push(word.slice(0, width));
-      return;
-    }
-    var candidate = current ? current + ' ' + word : word;
-    if (candidate.length > width) {
+    } else if (current && current.length + 1 + word.length >= width) {
       lines.push(current);
       current = word;
     } else {
-      current = candidate;
+      current = current ? current + ' ' + word : word;
     }
   });
   if (current) lines.push(current);
   return canyon(lines.join('\n'), width);
 }
 
-var api = {
+module.exports = {
   padRight: padRight,
   padLeft: padLeft,
   padCenter: padCenter,
   canyon: canyon,
   canyonWrap: canyonWrap
 };
-
-/* istanbul ignore next */
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = api;
-} else if (typeof globalThis !== 'undefined') {
-  globalThis.PadCanyon = api;
-}

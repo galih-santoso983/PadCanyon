@@ -41,11 +41,11 @@ function padCenter(str, width, fill) {
 /**
  * Carve a 'canyon': center every line of a multiline block in the
  * given width, so the text walls stand on both sides.
- * Accepts LF or CRLF line endings and returns LF-separated rows.
+ * Accepts LF, CRLF, or CR line endings and returns LF-separated rows.
  * Empty lines become full-width blank rows.
  */
 function canyon(text, width) {
-  var lines = String(text).split(/\r?\n/);
+  var lines = String(text).split(/\r\n|[\r\n]/);
   return lines.map(function (line) {
     return padCenter(line, width);
   }).join('\n');
@@ -60,14 +60,10 @@ function canyonWrap(text, width) {
   var current = '';
   words.forEach(function (word) {
     if (word.length > width) {
-      if (current) {
-        lines.push(current);
-        current = '';
-      }
+      if (current) lines.push(current);
       lines.push(word);
-      return;
-    }
-    if (!current) {
+      current = '';
+    } else if (!current) {
       current = word;
     } else if (current.length + 1 + word.length <= width) {
       current += ' ' + word;

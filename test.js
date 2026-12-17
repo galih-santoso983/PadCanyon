@@ -62,25 +62,36 @@ test('fill patterns longer than the available padding are clipped', function () 
   assert.strictEqual(pc.padCenter('hi', 3, 'abcd'), 'hia');
 });
 
-test('canyon centers CR-separated lines', function () {
-  assert.strictEqual(pc.canyon('a\rbb', 4), ' a  \n bb ');
+['padRight', 'padLeft', 'padCenter'].forEach(function (name) {
+  test(name + ' returns empty output for non-positive widths', function () {
+    [0, -1, -10].forEach(function (width) {
+      ['', 'banana'].forEach(function (text) {
+        assert.strictEqual(pc[name](text, width), '');
+        assert.strictEqual(pc[name](text, width, 'xy'), '');
+      });
+    });
+  });
 });
 
-test('canyon normalizes mixed line endings without splitting CRLF twice', function () {
-  assert.strictEqual(pc.canyon('a\r\nbb\rc\nd', 4), ' a  \n bb \n c  \n d  ');
+test('canyon preserves rows at non-positive widths', function () {
+  [0, -1, -10].forEach(function (width) {
+    assert.strictEqual(pc.canyon('hello\r\n\rworld', width), '\n\n');
+    assert.strictEqual(pc.canyon('', width), '');
+  });
 });
 
-test('canyon preserves empty and trailing CR-separated rows', function () {
-  assert.strictEqual(pc.canyon('\ra\r\r', 3), '   \n a \n   \n   ');
-});
-
-test('canyon still handles LF and CRLF identically', function () {
-  assert.strictEqual(pc.canyon('a\nbb', 4), ' a  \n bb ');
-  assert.strictEqual(pc.canyon('a\r\nbb', 4), ' a  \n bb ');
+test('canyon normalizes line endings and pads empty rows', function () {
+  assert.strictEqual(pc.canyon('a\r\n\rb\n', 3), ' a \n   \n b \n   ');
 });
 
 test('canyonWrap wraps words before centering', function () {
   assert.strictEqual(pc.canyonWrap('hello wide world', 9), '  hello  \n  wide   \n  world  ');
+  assert.strictEqual(pc.canyonWrap('a b c', 3), 'a b\n c ');
+});
+
+test('canyonWrap handles whitespace and overlong words', function () {
+  assert.strictEqual(pc.canyonWrap(' \t\n', 3), '   ');
+  assert.strictEqual(pc.canyonWrap('a banana b', 3), ' a \nban\n b ');
 });
 
 process.exitCode = failures ? 1 : 0;

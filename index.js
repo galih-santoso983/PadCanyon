@@ -4,9 +4,10 @@
 
 /**
  * Pad a string on the right with spaces (or a custom fill) to reach width.
- * Truncates strings longer than width.
+ * Truncates strings longer than width. Non-positive widths return ''.
  */
 function padRight(str, width, fill) {
+  if (width <= 0) return '';
   fill = fill || ' ';
   str = String(str);
   if (str.length >= width) return str.slice(0, width);
@@ -16,8 +17,10 @@ function padRight(str, width, fill) {
 
 /**
  * Pad a string on the left to reach width. Truncates from the left.
+ * Non-positive widths return ''.
  */
 function padLeft(str, width, fill) {
+  if (width <= 0) return '';
   fill = fill || ' ';
   str = String(str);
   if (str.length >= width) return str.slice(str.length - width);
@@ -27,8 +30,10 @@ function padLeft(str, width, fill) {
 
 /**
  * Center a string in a width. Extra space goes to the right.
+ * Non-positive widths return ''.
  */
 function padCenter(str, width, fill) {
+  if (width <= 0) return '';
   fill = fill || ' ';
   str = String(str);
   if (str.length >= width) return str.slice(0, width);
@@ -53,6 +58,7 @@ function canyon(text, width) {
 
 /**
  * Wrap text to width, then canyon it. Splits on words, never mid-word.
+ * Words longer than width occupy their own row and are truncated by canyon.
  */
 function canyonWrap(text, width) {
   var words = String(text).split(/\s+/).filter(Boolean);
